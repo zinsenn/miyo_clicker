@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ==============================
@@ -14,6 +15,46 @@ const soundButton = document.getElementById("soundButton");
 const soundIcon = document.getElementById("soundIcon");
 
 // ==============================
+// 設定
+// ==============================
+
+const GROWTH_PER_CLICK = 0.005;
+
+const STAGE1_LIMIT = 50;
+const STAGE2_LIMIT = 100;
+const STAGE3_LIMIT = 70;
+
+// character切り替え時の待ち時間
+const CHARACTER_WAIT = 500;
+
+// 表情切り替え条件
+const FACE_CHANGE = {
+  1: 25,
+  2: 50,
+  3: 60
+};
+
+// ==============================
+// ゲーム状態
+// ==============================
+
+// 0～5：脱衣演出
+// 6：character6
+// 7：character7＋breasts1
+
+let phase = 0;
+let isWaiting = false;
+
+let breastStage = 1;
+let stageClicks = 0;
+
+let scale = 1;
+let offsetY = 0;
+
+let lastClickTime = 0;
+let soundEnabled = true;
+
+// ==============================
 // 効果音
 // ==============================
 
@@ -24,8 +65,6 @@ const breakSound = new Audio("./sounds/break.mp3");
 clickSound.preload = "auto";
 undressingSound.preload = "auto";
 breakSound.preload = "auto";
-
-let soundEnabled = true;
 
 function playSound(audio) {
   if (!soundEnabled) return;
@@ -38,51 +77,57 @@ function playSound(audio) {
 }
 
 // ==============================
-// ゲーム進行状態
+// 画像の先読み
 // ==============================
 
-// 0～5：脱衣演出
-// 6：character6
-// 7：character7 + breasts1
-// 8：胸の成長中
+const preloadImages = [];
 
-let phase = 0;
-let isWaiting = false;
+function preloadAllImages() {
+  const imagePaths = [];
+
+  // character0～7
+  for (let i = 0; i <= 7; i++) {
+    imagePaths.push(`./images/character${i}.png`);
+  }
+
+  // face1～4
+  for (let i = 1; i <= 4; i++) {
+    imagePaths.push(`./images/face${i}.png`);
+  }
+
+  // breasts1～3
+  for (let i = 1; i <= 3; i++) {
+    imagePaths.push(`./images/breasts${i}.png`);
+  }
+
+  imagePaths.push(
+    "./images/hair.png",
+    "./images/sound-on.png",
+    "./images/sound-off.png"
+  );
+
+  const promises = imagePaths.map(path => {
+    return new Promise(resolve => {
+      const img = new Image();
+
+      img.onload = () => resolve(true);
+
+      img.onerror = () => {
+        console.error("画像を読み込めません:", path);
+        resolve(false);
+      };
+
+      img.src = path;
+
+      preloadImages.push(img);
+    });
+  });
+
+  return Promise.all(promises);
+}
 
 // ==============================
-// 胸の成長設定
-// ==============================
-
-const GROWTH_PER_CLICK = 0.005;
-
-// breasts1、2の成長条件
-const STAGE1_LIMIT = 50;
-const STAGE2_LIMIT = 100;
-
-// 表情の切り替え間隔
-const FACE_INTERVAL = {
-  1: 15,
-  2: 30,
-  3: 50
-};
-
-// 現在の胸の段階
-let breastStage = 1;
-
-// 現在の段階での成長カウント
-let stageClicks = 0;
-
-// 胸の拡大率
-let scale = 1;
-
-// 胸の下方向への移動量
-let offsetY = 0;
-
-// 最後に胸をクリックした時刻
-let lastClickTime = 0;
-
-// ==============================
-// キャラクター画像切り替え
+// キャラクター画像
 // ==============================
 
 function updateCharacter(number) {
@@ -90,26 +135,38 @@ function updateCharacter(number) {
 }
 
 // ==============================
-// 胸画像・表情画像切り替え
+// 胸画像
 // ==============================
 
 function updateBreastImage() {
   breasts.src = `./images/breasts${breastStage}.png`;
 }
 
+// ==============================
+// 表情画像
+// ==============================
+
 function updateFaceImage() {
-  const interval = FACE_INTERVAL[breastStage];
 
-  const faceCount = breastStage === 3 ? 4 : 3;
+  let faceNumber = 1;
 
-  // 最初はface1、その後順番に切り替える
-  const index = Math.floor((stageClicks - 1) / interval) % faceCount + 1;
+  if (breastStage === 1 && stageClicks >= 25) {
+    faceNumber = 2;
+  }
 
-  face.src = `./images/face${index}.png`;
+  if (breastStage === 2 && stageClicks >= 50) {
+    faceNumber = 3;
+  }
+
+  if (breastStage === 3 && stageClicks >= 60) {
+    faceNumber = 4;
+  }
+
+  face.src = `./images/face${faceNumber}.png`;
 }
 
 // ==============================
-// 胸のサイズと位置を反映
+// 胸の表示更新
 // ==============================
 
 function updateBreastDisplay() {
@@ -118,10 +175,11 @@ function updateBreastDisplay() {
 }
 
 // ==============================
-// 胸の成長を初期状態に戻す
+// 胸の成長をリセット
 // ==============================
 
 function resetBreastGrowth() {
+
   stageClicks = 0;
   scale = 1;
   offsetY = 0;
@@ -132,10 +190,11 @@ function resetBreastGrowth() {
 }
 
 // ==============================
-// クリック速度による成長倍率
+// クリック速度倍率
 // ==============================
 
 function getGrowthMultiplier() {
+
   const now = Date.now();
 
   if (lastClickTime === 0) {
@@ -159,69 +218,85 @@ function getGrowthMultiplier() {
 }
 
 // ==============================
-// 胸の成長処理
+// 胸の成長
 // ==============================
 
 function growBreasts() {
 
+  // breasts3が70カウントに達していたら停止
+  if (breastStage === 3 && stageClicks >= STAGE3_LIMIT) {
+    return;
+  }
+
   const multiplier = getGrowthMultiplier();
 
-  // クリック速度に応じて成長量を増やす
-  stageClicks += multiplier;
+  // 現在の段階の残りカウントを考慮
+  let limit = Infinity;
 
-  scale += GROWTH_PER_CLICK * multiplier;
+  if (breastStage === 1) {
+    limit = STAGE1_LIMIT;
+  } else if (breastStage === 2) {
+    limit = STAGE2_LIMIT;
+  } else if (breastStage === 3) {
+    limit = STAGE3_LIMIT;
+  }
 
-  // 成長量1につき1px下へ移動
-  offsetY += multiplier;
+  const actualGrowth = Math.min(
+    multiplier,
+    limit - stageClicks
+  );
 
-  // 表情を更新
+  if (actualGrowth <= 0) return;
+
+  stageClicks += actualGrowth;
+
+  scale += GROWTH_PER_CLICK * actualGrowth;
+
+  offsetY += actualGrowth;
+
   updateFaceImage();
-
-  // 胸の表示を更新
   updateBreastDisplay();
 
   playSound(clickSound);
 
-  // breasts1からbreasts2へ
-  if (breastStage === 1 && stageClicks >= STAGE1_LIMIT) {
+  // breasts1 → breasts2
+  if (
+    breastStage === 1 &&
+    stageClicks >= STAGE1_LIMIT
+  ) {
 
     breastStage = 2;
 
     resetBreastGrowth();
-
     updateBreastImage();
-    updateFaceImage();
 
     return;
   }
 
-  // breasts2からbreasts3へ
-  if (breastStage === 2 && stageClicks >= STAGE2_LIMIT) {
+  // breasts2 → breasts3
+  if (
+    breastStage === 2 &&
+    stageClicks >= STAGE2_LIMIT
+  ) {
 
     breastStage = 3;
 
     resetBreastGrowth();
-
     updateBreastImage();
-    updateFaceImage();
 
     return;
   }
 }
 
 // ==============================
-// キャラクターのクリック処理
+// キャラクタークリック処理
 // ==============================
 
 function handleCharacterClick() {
 
-  // 脱衣演出中の待ち時間
   if (isWaiting) return;
 
-  // ------------------------------
-  // character0～character5
-  // ------------------------------
-
+  // character0～5
   if (phase < 5) {
 
     phase++;
@@ -230,20 +305,16 @@ function handleCharacterClick() {
 
     playSound(undressingSound);
 
-    // 1秒間操作を受け付けない
     isWaiting = true;
 
     setTimeout(() => {
       isWaiting = false;
-    }, 1000);
+    }, CHARACTER_WAIT);
 
     return;
   }
 
-  // ------------------------------
   // character5 → character6
-  // ------------------------------
-
   if (phase === 5) {
 
     phase = 6;
@@ -255,11 +326,7 @@ function handleCharacterClick() {
     return;
   }
 
-  // ------------------------------
-  // character6 → character7
-  // ブラジャー破壊演出
-  // ------------------------------
-
+  // character6 → character7＋breasts1
   if (phase === 6) {
 
     phase = 7;
@@ -274,7 +341,6 @@ function handleCharacterClick() {
     face.hidden = false;
 
     updateBreastImage();
-
     face.src = "./images/face1.png";
 
     playSound(breakSound);
@@ -282,22 +348,11 @@ function handleCharacterClick() {
     return;
   }
 
-  // ------------------------------
-  // character7以降：胸の成長
-  // ------------------------------
-
+  // 胸の成長
   if (phase === 7) {
-
     growBreasts();
-
   }
 }
-
-// ==============================
-// キャラクタークリックイベント
-// ==============================
-
-characterArea.addEventListener("click", handleCharacterClick);
 
 // ==============================
 // 効果音ON/OFF
@@ -308,26 +363,40 @@ soundButton.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
 
   if (soundEnabled) {
-
     soundIcon.src = "./images/sound-on.png";
     soundIcon.alt = "効果音 ON";
-
   } else {
-
     soundIcon.src = "./images/sound-off.png";
     soundIcon.alt = "効果音 OFF";
-
   }
 
 });
 
 // ==============================
-// 初期表示
+// ゲーム開始
 // ==============================
 
-updateCharacter(0);
+async function startGame() {
 
-breasts.hidden = true;
-face.hidden = true;
+  // 全画像の先読みが完了するまで操作を無効化
+  characterArea.style.pointerEvents = "none";
 
-hair.hidden = false;
+  await preloadAllImages();
+
+  updateCharacter(0);
+
+  breasts.hidden = true;
+  face.hidden = true;
+  hair.hidden = false;
+
+  resetBreastGrowth();
+
+  characterArea.addEventListener(
+    "click",
+    handleCharacterClick
+  );
+
+  characterArea.style.pointerEvents = "auto";
+}
+
+startGame();
