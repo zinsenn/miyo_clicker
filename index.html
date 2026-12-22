@@ -3,15 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>おっぱいクリッカー</title>
+
   <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/game.js" defer></script>
 </head>
+
 <body>
 
-  <main class="game">
-    <div class="character-area" id="characterArea">
+  <main id="game">
 
-      <!-- 一番下：キャラクター -->
+    <!-- キャラクター表示エリア -->
+    <div id="characterArea">
+
+      <!-- ヘイロー：最背面 -->
+      <img
+        id="halo"
+        class="halo-layer"
+        src="./images/halo.png"
+        alt=""
+        draggable="false"
+      >
+
+      <!-- キャラクター -->
       <img
         id="character"
         class="character-layer"
@@ -20,17 +35,7 @@
         draggable="false"
       >
 
-      <!-- 胸パーツ -->
-      <img
-        id="breasts"
-        class="character-layer"
-        src="./images/breasts1.png"
-        alt=""
-        draggable="false"
-        hidden
-      >
-
-      <!-- 顔 -->
+      <!-- 表情 -->
       <img
         id="face"
         class="character-layer"
@@ -40,7 +45,17 @@
         hidden
       >
 
-      <!-- 一番上：髪 -->
+      <!-- 胸 -->
+      <img
+        id="breasts"
+        class="character-layer"
+        src="./images/breasts1.png"
+        alt=""
+        draggable="false"
+        hidden
+      >
+
+      <!-- 髪 -->
       <img
         id="hair"
         class="character-layer"
@@ -50,17 +65,22 @@
       >
 
     </div>
+
+    <!-- 効果音ON/OFFボタン -->
+    <button
+      id="soundButton"
+      type="button"
+      aria-label="効果音の切り替え"
+    >
+      <img
+        id="soundIcon"
+        src="./images/sound-on.png"
+        alt="効果音 ON"
+        draggable="false"
+      >
+    </button>
+
   </main>
 
-  <button id="soundButton" class="sound-button" type="button">
-    <img
-      id="soundIcon"
-      src="./images/sound-on.png"
-      alt="効果音 ON"
-      draggable="false"
-    >
-  </button>
-
-  <script src="./js/game.js"></script>
 </body>
 </html>

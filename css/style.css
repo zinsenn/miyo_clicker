@@ -1,0 +1,235 @@
+/* ==============================
+   全体設定
+============================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+
+  background: transparent;
+
+  overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ==============================
+   ゲーム全体
+============================== */
+
+#game {
+  position: relative;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ==============================
+   キャラクター表示エリア
+============================== */
+
+#characterArea {
+  position: relative;
+
+  width: min(1000px, 95vw);
+
+  aspect-ratio: 10 / 7;
+
+  overflow: visible;
+
+  cursor: pointer;
+
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* ==============================
+   キャラクター共通レイヤー
+============================== */
+
+.character-layer {
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  pointer-events: none;
+
+  user-select: none;
+  -webkit-user-drag: none;
+
+  display: block;
+}
+
+/* hidden属性をCSSで上書きしない */
+.character-layer[hidden] {
+  display: none;
+}
+
+/* ==============================
+   ヘイロー
+============================== */
+
+.halo-layer {
+  position: absolute;
+
+  /*
+    300×700pxの画像を想定。
+    キャラクター表示エリアが1000×700pxなら
+    幅300px、高さ700pxになる。
+  */
+
+  width: 30%;
+  height: 100%;
+
+  left: 35%;
+
+  /* キャラクターより少し上 */
+  top: -4.3%;
+
+  object-fit: contain;
+
+  /* キャラクターより後ろ */
+  z-index: 0;
+
+  pointer-events: none;
+
+  user-select: none;
+  -webkit-user-drag: none;
+
+  display: block;
+
+  /* ゆっくり上下に浮遊 */
+  animation: haloFloat 3s ease-in-out infinite;
+
+  will-change: transform;
+}
+
+/* ヘイローの浮遊アニメーション */
+@keyframes haloFloat {
+
+  0% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+
+  100% {
+    transform: translateY(0);
+  }
+
+}
+
+/* ==============================
+   レイヤーの重なり順
+============================== */
+
+#character {
+  z-index: 1;
+}
+
+#face {
+  z-index: 2;
+}
+
+#breasts {
+  z-index: 3;
+
+  transform-origin: center center;
+}
+
+#hair {
+  z-index: 4;
+}
+
+/* ==============================
+   効果音ボタン
+============================== */
+
+#soundButton {
+  position: fixed;
+
+  right: 20px;
+  bottom: 20px;
+
+  width: 55px;
+  height: 55px;
+
+  padding: 0;
+  margin: 0;
+
+  border: none;
+  outline: none;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  box-shadow: none;
+
+  cursor: pointer;
+
+  z-index: 100;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+#soundButton img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+
+  pointer-events: none;
+
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ==============================
+   スマホ版
+============================== */
+
+@media screen and (max-width: 600px) {
+
+  #characterArea {
+    width: 95vw;
+  }
+
+  #soundButton {
+    width: 45px;
+    height: 45px;
+
+    right: 12px;
+    bottom: 12px;
+  }
+
+}
