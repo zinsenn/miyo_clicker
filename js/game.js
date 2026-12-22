@@ -21,12 +21,7 @@ const soundIcon = document.getElementById("soundIcon");
 // 設定
 // ==============================
 
-// 1カウントあたりの胸の拡大率
 const GROWTH_PER_CLICK = 0.005;
-
-// 下がり幅
-const OFFSET_PER_CLICK_PC = 1;
-const OFFSET_PER_CLICK_MOBILE = 0.2;
 
 // 各段階の成長上限
 const STAGE1_LIMIT = 50;
@@ -35,6 +30,9 @@ const STAGE3_LIMIT = 70;
 
 // キャラクター切り替え時の待ち時間
 const CHARACTER_WAIT = 500;
+
+// 最大成長後の揺れ時間
+const SHAKE_DURATION = 500;
 
 // 表情切り替え条件
 const FACE_CHANGE = {
@@ -54,7 +52,6 @@ let breastStage = 1;
 let stageClicks = 0;
 
 let scale = 1;
-let offsetY = 0;
 
 let lastClickTime = 0;
 
@@ -62,16 +59,6 @@ let soundEnabled = true;
 
 // 現在の表情番号
 let currentFaceNumber = 1;
-
-// ==============================
-// スマホ判定
-// ==============================
-
-function isMobile() {
-  return window.matchMedia(
-    "(max-width: 600px)"
-  ).matches;
-}
 
 // ==============================
 // 効果音
@@ -98,10 +85,12 @@ function playSound(audio) {
   audio.currentTime = 0;
 
   audio.play().catch(error => {
+
     console.warn(
       "効果音の再生に失敗しました:",
       error
     );
+
   });
 
 }
@@ -118,23 +107,29 @@ function preloadAllImages() {
 
   // character0～7
   for (let i = 0; i <= 7; i++) {
+
     imagePaths.push(
       `./images/character${i}.png`
     );
+
   }
 
   // face1～4
   for (let i = 1; i <= 4; i++) {
+
     imagePaths.push(
       `./images/face${i}.png`
     );
+
   }
 
   // breasts1～3
   for (let i = 1; i <= 3; i++) {
+
     imagePaths.push(
       `./images/breasts${i}.png`
     );
+
   }
 
   // その他の画像
@@ -206,7 +201,6 @@ function updateBreastImage() {
 
 function updateFaceImage() {
 
-  // 現在の表情を維持した状態から判定
   let newFaceNumber = currentFaceNumber;
 
   // breasts1：25カウントでface2
@@ -266,8 +260,10 @@ function updateFaceImage() {
 
 function updateBreastDisplay() {
 
+  // 拡大のみ行う
+  // 位置を下げる処理は行わない
   breasts.style.transform =
-    `translateY(${offsetY}px) scale(${scale})`;
+    `scale(${scale})`;
 
 }
 
@@ -280,10 +276,13 @@ function resetBreastGrowth() {
   stageClicks = 0;
 
   scale = 1;
-  offsetY = 0;
+
+  // 揺れ状態も解除
+  breasts.classList.remove("is-shaking");
+
+  updateBreastDisplay();
 
   // 表情はリセットしない
-  updateBreastDisplay();
 
 }
 
@@ -323,17 +322,52 @@ function getGrowthMultiplier() {
 }
 
 // ==============================
+// 最大成長後の揺れ
+// ==============================
+
+function shakeBreasts() {
+
+  // 効果音
+  playSound(clickSound);
+
+  // 以前の揺れを解除
+  breasts.classList.remove("is-shaking");
+
+  // アニメーションを確実に再実行
+  void breasts.offsetWidth;
+
+  // 揺れ開始
+  breasts.classList.add("is-shaking");
+
+  // 操作を一時停止
+  isWaiting = true;
+
+  setTimeout(() => {
+
+    breasts.classList.remove("is-shaking");
+
+    isWaiting = false;
+
+  }, SHAKE_DURATION);
+
+}
+
+// ==============================
 // 胸の成長
 // ==============================
 
 function growBreasts() {
 
-  // breasts3が最大値なら成長停止
+  // breasts3が最大値なら揺らす
   if (
     breastStage === 3 &&
     stageClicks >= STAGE3_LIMIT
   ) {
+
+    shakeBreasts();
+
     return;
+
   }
 
   const multiplier = getGrowthMultiplier();
@@ -370,15 +404,7 @@ function growBreasts() {
   scale +=
     GROWTH_PER_CLICK * actualGrowth;
 
-  // PC・スマホで下がり幅を変更
-  const offsetPerClick = isMobile()
-    ? OFFSET_PER_CLICK_MOBILE
-    : OFFSET_PER_CLICK_PC;
-
-  offsetY +=
-    offsetPerClick * actualGrowth;
-
-  // 表情と画像位置を更新
+  // 表情と画像サイズを更新
   updateFaceImage();
 
   updateBreastDisplay();
@@ -386,10 +412,7 @@ function growBreasts() {
   // クリック音
   playSound(clickSound);
 
-  // ============================
   // breasts1 → breasts2
-  // ============================
-
   if (
     breastStage === 1 &&
     stageClicks >= STAGE1_LIMIT
@@ -401,15 +424,12 @@ function growBreasts() {
 
     updateBreastImage();
 
-    // currentFaceNumberは変更しない
+    // 表情は維持
     return;
 
   }
 
-  // ============================
   // breasts2 → breasts3
-  // ============================
-
   if (
     breastStage === 2 &&
     stageClicks >= STAGE2_LIMIT
@@ -421,7 +441,7 @@ function growBreasts() {
 
     updateBreastImage();
 
-    // currentFaceNumberは変更しない
+    // 表情は維持
     return;
 
   }
@@ -434,12 +454,10 @@ function growBreasts() {
 
 function handleCharacterClick() {
 
+  // 待機中はクリックを無視
   if (isWaiting) return;
 
-  // ============================
   // character0～5
-  // ============================
-
   if (phase < 5) {
 
     phase++;
@@ -460,10 +478,7 @@ function handleCharacterClick() {
 
   }
 
-  // ============================
   // character5 → character6
-  // ============================
-
   if (phase === 5) {
 
     phase = 6;
@@ -476,10 +491,7 @@ function handleCharacterClick() {
 
   }
 
-  // ============================
   // character6 → character7
-  // ============================
-
   if (phase === 6) {
 
     phase = 7;
@@ -506,10 +518,7 @@ function handleCharacterClick() {
 
   }
 
-  // ============================
   // 胸の成長
-  // ============================
-
   if (phase === 7) {
 
     growBreasts();
@@ -568,6 +577,7 @@ async function startGame() {
 
   // 初期表情
   currentFaceNumber = 1;
+
   face.src = "./images/face1.png";
 
   // 胸の状態を初期化

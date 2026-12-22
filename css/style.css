@@ -1,3 +1,4 @@
+
 /* ==============================
    全体設定
 ============================== */
@@ -8,39 +9,35 @@
 
 html,
 body {
-  margin: 0;
-  padding: 0;
-
   width: 100%;
   height: 100%;
-
-  /* スクロールバーを表示しない */
+  margin: 0;
+  padding: 0;
   overflow: hidden;
 }
 
 body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  background: #ffffff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ==============================
-   ゲーム全体
+   ゲーム画面
 ============================== */
 
 #game {
-  position: relative;
-
   width: 100%;
   height: 100vh;
   height: 100dvh;
 
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
 
-  /* スクロールを禁止 */
   overflow: hidden;
+  position: relative;
 }
 
 /* ==============================
@@ -50,16 +47,13 @@ body {
 #characterArea {
   position: relative;
 
-  width: min(1000px, 95vw);
-
-  aspect-ratio: 10 / 7;
+  width: min(700px, 95vw, 60vh);
+  aspect-ratio: 7 / 10;
 
   overflow: visible;
-
   cursor: pointer;
 
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  isolation: isolate;
 }
 
 /* ==============================
@@ -78,14 +72,11 @@ body {
   object-fit: contain;
 
   pointer-events: none;
-
-  user-select: none;
-  -webkit-user-drag: none;
-
   display: block;
 }
 
-/* hidden属性をCSSで上書きしない */
+/* hidden属性を正しく反映 */
+
 .character-layer[hidden] {
   display: none;
 }
@@ -97,13 +88,10 @@ body {
 #halo {
   position: absolute;
 
-  /* キャラクターと横幅を合わせる */
   width: 100%;
   height: 30%;
 
   left: 0;
-
-  /* キャラクターの上端から約150px上 */
   top: -15%;
 
   object-fit: contain;
@@ -119,8 +107,8 @@ body {
   animation: haloFloat 3s ease-in-out infinite;
 }
 
-/* ヘイローの上下運動 */
 @keyframes haloFloat {
+
   0% {
     transform: translateY(0);
   }
@@ -132,23 +120,82 @@ body {
   100% {
     transform: translateY(0);
   }
+
 }
 
-/* キャラクターの重なり順 */
+/* ==============================
+   キャラクター本体
+============================== */
+
 #character {
   z-index: 1;
 }
+
+/* ==============================
+   表情
+============================== */
 
 #face {
   z-index: 2;
 }
 
+/* ==============================
+   胸画像
+============================== */
+
 #breasts {
+  position: absolute;
+
+  top: 20%;
+  left: 0;
+
+  width: 100%;
+  height: 50%;
+
+  object-fit: contain;
+
   z-index: 3;
+
+  transform-origin: center top;
+
+  pointer-events: none;
 }
+
+/* ==============================
+   髪
+============================== */
 
 #hair {
   z-index: 4;
+}
+
+/* ==============================
+   最大成長後の揺れ
+============================== */
+
+#breasts.is-shaking {
+  animation: breastShake 0.5s ease-out;
+}
+
+@keyframes breastShake {
+  0% {
+    scale: 1 1;
+  }
+  15% {
+    scale: 1 0.94;
+  }
+  35% {
+    scale: 1 1.06;
+  }
+  55% {
+    scale: 1 0.97;
+  }
+  75% {
+    scale: 1 1.02;
+  }
+  100% {
+    scale: 1 1;
+  }
 }
 
 /* ==============================
@@ -165,58 +212,35 @@ body {
   height: 55px;
 
   padding: 0;
-  margin: 0;
-
   border: none;
-  outline: none;
-
-  border-radius: 50%;
-
   background: transparent;
-
-  box-shadow: none;
 
   cursor: pointer;
 
   z-index: 100;
-
-  -webkit-tap-highlight-color: transparent;
 }
 
-#soundButton img {
-  display: block;
-
+#soundIcon {
   width: 100%;
   height: 100%;
 
   object-fit: contain;
 
   pointer-events: none;
-
-  user-select: none;
-  -webkit-user-drag: none;
 }
 
 /* ==============================
-   スマホ版
+   スマートフォン
 ============================== */
 
-@media screen and (max-width: 600px) {
+@media (max-width: 600px) {
 
-#characterArea {
-  position: relative;
+  #soundButton {
+    width: 45px;
+    height: 45px;
 
-  /* キャラクターの横幅は最大700px */
-  width: min(700px, 95vw);
+    right: 12px;
+    bottom: 12px;
+  }
 
-  /* 700×1000pxの縦長比率 */
-  aspect-ratio: 7 / 10;
-
-  overflow: visible;
-
-  cursor: pointer;
-
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
 }
