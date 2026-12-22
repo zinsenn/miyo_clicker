@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ==============================
@@ -23,11 +24,9 @@ const soundIcon = document.getElementById("soundIcon");
 // 1カウントあたりの胸の拡大率
 const GROWTH_PER_CLICK = 0.005;
 
-// PC版：1カウントあたりの下がり幅
+// 下がり幅
 const OFFSET_PER_CLICK_PC = 1;
-
-// スマホ版：1カウントあたりの下がり幅
-const OFFSET_PER_CLICK_MOBILE = 0.5;
+const OFFSET_PER_CLICK_MOBILE = 0.25;
 
 // 各段階の成長上限
 const STAGE1_LIMIT = 50;
@@ -61,6 +60,9 @@ let lastClickTime = 0;
 
 let soundEnabled = true;
 
+// 現在の表情番号
+let currentFaceNumber = 1;
+
 // ==============================
 // スマホ判定
 // ==============================
@@ -81,7 +83,9 @@ const undressingSound = new Audio(
   "./sounds/undressing.mp3"
 );
 
-const breakSound = new Audio("./sounds/break.mp3");
+const breakSound = new Audio(
+  "./sounds/break.mp3"
+);
 
 clickSound.preload = "auto";
 undressingSound.preload = "auto";
@@ -202,31 +206,57 @@ function updateBreastImage() {
 
 function updateFaceImage() {
 
-  let faceNumber = 1;
+  // 現在の表情を維持した状態から判定
+  let newFaceNumber = currentFaceNumber;
 
+  // breasts1：25カウントでface2
   if (
     breastStage === 1 &&
     stageClicks >= FACE_CHANGE[1]
   ) {
-    faceNumber = 2;
+
+    newFaceNumber = Math.max(
+      newFaceNumber,
+      2
+    );
+
   }
 
+  // breasts2：50カウントでface3
   if (
     breastStage === 2 &&
     stageClicks >= FACE_CHANGE[2]
   ) {
-    faceNumber = 3;
+
+    newFaceNumber = Math.max(
+      newFaceNumber,
+      3
+    );
+
   }
 
+  // breasts3：60カウントでface4
   if (
     breastStage === 3 &&
     stageClicks >= FACE_CHANGE[3]
   ) {
-    faceNumber = 4;
+
+    newFaceNumber = Math.max(
+      newFaceNumber,
+      4
+    );
+
   }
 
-  face.src =
-    `./images/face${faceNumber}.png`;
+  // 表情が変わった場合だけ更新
+  if (newFaceNumber !== currentFaceNumber) {
+
+    currentFaceNumber = newFaceNumber;
+
+    face.src =
+      `./images/face${currentFaceNumber}.png`;
+
+  }
 
 }
 
@@ -252,8 +282,7 @@ function resetBreastGrowth() {
   scale = 1;
   offsetY = 0;
 
-  face.src = "./images/face1.png";
-
+  // 表情はリセットしない
   updateBreastDisplay();
 
 }
@@ -372,6 +401,7 @@ function growBreasts() {
 
     updateBreastImage();
 
+    // currentFaceNumberは変更しない
     return;
 
   }
@@ -391,6 +421,7 @@ function growBreasts() {
 
     updateBreastImage();
 
+    // currentFaceNumberは変更しない
     return;
 
   }
@@ -457,14 +488,17 @@ function handleCharacterClick() {
 
     breastStage = 1;
 
+    // 新しいゲーム段階の開始時だけ表情を初期化
+    currentFaceNumber = 1;
+
+    face.src = "./images/face1.png";
+
     resetBreastGrowth();
 
     breasts.hidden = false;
     face.hidden = false;
 
     updateBreastImage();
-
-    face.src = "./images/face1.png";
 
     playSound(breakSound);
 
@@ -531,6 +565,10 @@ async function startGame() {
   face.hidden = true;
 
   hair.hidden = false;
+
+  // 初期表情
+  currentFaceNumber = 1;
+  face.src = "./images/face1.png";
 
   // 胸の状態を初期化
   resetBreastGrowth();

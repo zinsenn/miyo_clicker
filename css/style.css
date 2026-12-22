@@ -10,21 +10,18 @@ html,
 body {
   margin: 0;
   padding: 0;
+
   width: 100%;
-  min-height: 100%;
+  height: 100%;
 
-  background: transparent;
-
-  overflow-x: hidden;
+  /* スクロールバーを表示しない */
+  overflow: hidden;
 }
 
 body {
   display: flex;
   justify-content: center;
   align-items: center;
-
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 /* ==============================
@@ -35,12 +32,15 @@ body {
   position: relative;
 
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
 
   display: flex;
   justify-content: center;
   align-items: center;
+
+  /* スクロールを禁止 */
+  overflow: hidden;
 }
 
 /* ==============================
@@ -94,44 +94,33 @@ body {
    ヘイロー
 ============================== */
 
-.halo-layer {
+#halo {
   position: absolute;
 
-  /*
-    300×700pxの画像を想定。
-    キャラクター表示エリアが1000×700pxなら
-    幅300px、高さ700pxになる。
-  */
+  /* キャラクターと横幅を合わせる */
+  width: 100%;
+  height: 30%;
 
-  width: 30%;
-  height: 100%;
+  left: 0;
 
-  left: 35%;
-
-  /* キャラクターより少し上 */
-  top: -4.3%;
+  /* キャラクターの上端から約150px上 */
+  top: -15%;
 
   object-fit: contain;
 
-  /* キャラクターより後ろ */
   z-index: 0;
+
+  display: block;
+  visibility: visible;
+  opacity: 1;
 
   pointer-events: none;
 
-  user-select: none;
-  -webkit-user-drag: none;
-
-  display: block;
-
-  /* ゆっくり上下に浮遊 */
   animation: haloFloat 3s ease-in-out infinite;
-
-  will-change: transform;
 }
 
-/* ヘイローの浮遊アニメーション */
+/* ヘイローの上下運動 */
 @keyframes haloFloat {
-
   0% {
     transform: translateY(0);
   }
@@ -143,13 +132,9 @@ body {
   100% {
     transform: translateY(0);
   }
-
 }
 
-/* ==============================
-   レイヤーの重なり順
-============================== */
-
+/* キャラクターの重なり順 */
 #character {
   z-index: 1;
 }
@@ -160,8 +145,6 @@ body {
 
 #breasts {
   z-index: 3;
-
-  transform-origin: center center;
 }
 
 #hair {
@@ -220,16 +203,20 @@ body {
 
 @media screen and (max-width: 600px) {
 
-  #characterArea {
-    width: 95vw;
-  }
+#characterArea {
+  position: relative;
 
-  #soundButton {
-    width: 45px;
-    height: 45px;
+  /* キャラクターの横幅は最大700px */
+  width: min(700px, 95vw);
 
-    right: 12px;
-    bottom: 12px;
-  }
+  /* 700×1000pxの縦長比率 */
+  aspect-ratio: 7 / 10;
 
+  overflow: visible;
+
+  cursor: pointer;
+
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
 }
