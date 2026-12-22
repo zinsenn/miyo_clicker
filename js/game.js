@@ -26,7 +26,7 @@ const GROWTH_PER_CLICK = 0.005;
 
 // 下がり幅
 const OFFSET_PER_CLICK_PC = 1;
-const OFFSET_PER_CLICK_MOBILE = 0.25;
+const OFFSET_PER_CLICK_MOBILE = 0.3;
 
 // 各段階の成長上限
 const STAGE1_LIMIT = 50;
